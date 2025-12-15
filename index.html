@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ares — Contoh Website dengan Alpine.js & Tailwind CDN</title>
+    <meta
+      name="description"
+      content="Situs demo menggunakan Alpine.js dan Tailwind CSS via CDN"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- App script (must load before Alpine so component is registered) -->
+    <script src="main.js" defer></script>
+
+    <!-- Alpine.js CDN -->
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=" />
+  </head>
+  <body class="bg-gray-50 text-gray-800" x-data="app()">
+    <!-- Navbar (shadcn-like) -->
+    <header class="bg-white border-b sticky top-0 z-30">
+      <div
+        class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between"
+      >
+        <div class="flex items-center space-x-3">
+          <div
+            class="h-10 w-10 bg-gradient-to-br from-indigo-500 to-pink-500 rounded-md flex items-center justify-center text-white font-semibold"
+          >
+            A
+          </div>
+          <h1 class="text-sm font-semibold">Ares — Multi-DEX Comparator</h1>
+        </div>
+        <div></div>
+      </div>
+    </header>
+    <main class="max-w-6xl mx-auto px-4 py-12">
+      <!-- Page title removed (in navbar) -->
+
+      <!-- Controls: Asset & Order Size Selection -->
+      <section class="mt-10 bg-white border rounded-md shadow-sm p-6">
+        <h3 class="text-lg font-medium mb-4">Perbandingan DEX (Interactive)</h3>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-1">
+            <label class="block text-sm font-medium mb-2">Pilih Aset</label>
+            <div
+              class="max-h-52 overflow-auto border rounded-md p-2 bg-gray-50"
+            >
+              <template x-for="asset in assets" :key="asset">
+                <label class="flex items-center space-x-2 mb-1 text-sm">
+                  <input
+                    type="checkbox"
+                    x-model="selectedAssets"
+                    :value="asset"
+                    class="w-4 h-4 rounded border"
+                  />
+                  <span x-text="asset" class="text-sm"></span>
+                </label>
+              </template>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-2"
+              >Pilih Ukuran Order</label
+            >
+            <div class="space-y-2 text-sm">
+              <template x-for="size in orderSizes" :key="size">
+                <label class="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    x-model="selectedSizes"
+                    :value="size"
+                    class="w-4 h-4 rounded border"
+                  />
+                  <span x-text="formatCurrency(size)"></span>
+                </label>
+              </template>
+              <label class="flex items-center space-x-2 mt-2">
+                <input
+                  type="checkbox"
+                  x-model="selectAllSizes"
+                  @change="toggleAllSizes"
+                  class="w-4 h-4 rounded border"
+                />
+                <span>Pilih Semua Ukuran</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between">
+            <div>
+              <label class="block text-sm font-medium mb-2">Aksi</label>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  @click="runComparison"
+                  :disabled="running"
+                  class="inline-flex items-center px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-60"
+                >
+                  Run
+                </button>
+                <button
+                  @click="downloadResults"
+                  class="inline-flex items-center px-4 py-2 rounded-md border bg-white text-sm"
+                >
+                  Unduh JSON
+                </button>
+                <button
+                  @click="clearResults"
+                  class="inline-flex items-center px-4 py-2 rounded-md border bg-white text-sm"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+            <div class="text-sm text-gray-500 mt-4">
+              <div x-show="running">
+                ⏳ Running... fetching orderbooks and computing results
+              </div>
+              <div x-show="!running">✅ Ready</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="mt-6">
+        <h3 class="text-2xl font-bold mb-4">Hasil Perbandingan</h3>
+        <template x-if="Object.keys(results).length === 0">
+          <div class="text-sm text-gray-500">
+            Belum ada hasil. Pilih aset dan klik Run.
+          </div>
+        </template>
+
+        <template x-for="(assetResults, asset) in results" :key="asset">
+          <div class="mb-6">
+            <h4 class="font-semibold mb-2" x-text="asset"></h4>
+            <div class="overflow-auto">
+              <table class="w-full text-sm table-auto border rounded-md">
+                <thead>
+                  <tr class="text-left">
+                    <th class="py-1 pr-4">Order Size</th>
+                    <th class="py-1 pr-4">DEX</th>
+                    <th class="py-1 pr-4">Avg Price</th>
+                    <th class="py-1 pr-4">Slippage (bps)</th>
+                    <th class="py-1 pr-4">Fee ($)</th>
+                    <th class="py-1 pr-4">Total (bps)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y">
+                  <template x-for="(entries, size) in assetResults">
+                    <template x-for="entry in entries">
+                      <tr class="border-t">
+                        <td class="py-2" x-text="formatCurrency(size)"></td>
+                        <td class="py-2" x-text="entry.dex"></td>
+                        <td
+                          class="py-2"
+                          x-text="entry.avg_price ? entry.avg_price.toFixed(6) : 'N/A'"
+                        ></td>
+                        <td
+                          class="py-2"
+                          x-text="entry.slippage_bps ? entry.slippage_bps.toFixed(2) : entry.spread_bps?.toFixed(2) || 'N/A'"
+                        ></td>
+                        <td
+                          class="py-2"
+                          x-text="entry.fee_dollars ? ('$' + entry.fee_dollars.toFixed(2)) : 'N/A'"
+                        ></td>
+                        <td
+                          class="py-2"
+                          x-text="entry.total_cost_bps ? entry.total_cost_bps.toFixed(2) : (entry.total_bps ? entry.total_bps.toFixed(2) : 'N/A')"
+                        ></td>
+                      </tr>
+                    </template>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- Features section removed (not used) -->
+
+      <!-- Pricing removed -->
+    </main>
+
+    <!-- Contact modal removed -->
+
+    <!-- Footer -->
+    <footer class="mt-12 py-8 bg-transparent">
+      <div class="max-w-6xl mx-auto px-4 text-center text-sm text-gray-500">
+        © 2025 Ares. Dibuat dengan Alpine.js & Tailwind CDN.
+      </div>
+    </footer>
+
+    <!-- App script moved to head -->
+  </body>
+</html>
