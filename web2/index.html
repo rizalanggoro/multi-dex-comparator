@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Slippage Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* small safe overrides */
+      pre {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-2xl font-semibold">Slippage Analysis (Browser)</h2>
+          <div class="text-sm text-gray-500 mt-1">
+            Enter token and pick exchanges, then press Run.
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <div>
+          <label for="token" class="block text-sm font-medium text-gray-700"
+            >Token</label
+          >
+          <input
+            id="token"
+            name="token"
+            type="text"
+            placeholder="e.g., sui, btc, eth"
+            aria-label="Token"
+            class="mt-1 block w-full sm:w-64 rounded-md border border-gray-200 bg-white px-3 py-2 placeholder-gray-400 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium text-gray-700"
+            >Exchanges</label
+          >
+          <div id="exchanges" class="mt-2 flex flex-wrap gap-3">
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                value="hyperliquid"
+                checked
+                class="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+              />
+              Hyperliquid
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                value="paradex"
+                checked
+                class="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+              />
+              Paradex
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                value="extended"
+                checked
+                class="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+              />
+              Extended
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                value="lighter"
+                checked
+                class="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+              />
+              Lighter
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                value="aster"
+                checked
+                class="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+              />
+              Aster
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex gap-3">
+        <button
+          id="run"
+          class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+        >
+          Run Analysis
+        </button>
+        <button
+          id="clear"
+          class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-800 rounded-md hover:bg-gray-200"
+        >
+          Clear Output
+        </button>
+      </div>
+
+      <h3 class="mt-6 text-lg font-medium">Output</h3>
+      <pre
+        id="output"
+        class="mt-2 bg-slate-900 text-slate-100 p-4 rounded-md max-h-[60vh] overflow-auto"
+      >
+Ready.</pre
+      >
+
+      <div id="results" class="mt-6">
+        <h3 class="text-lg font-medium">Results Table</h3>
+        <div class="mt-2 overflow-auto">
+          <table
+            id="resultsTable"
+            class="min-w-full divide-y divide-gray-200 text-sm"
+          >
+            <thead id="resultsTableHead" class="bg-gray-50"></thead>
+            <tbody
+              id="resultsTableBody"
+              class="bg-white divide-y divide-gray-200"
+            ></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
